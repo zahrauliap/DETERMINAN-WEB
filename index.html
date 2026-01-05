@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Determinan Matriks</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 45px;
+            border-radius: 25px;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+            max-width: 650px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            color: #1e3c72;
+            font-size: 32px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 15px;
+        }
+
+        .formula-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 35px;
+            border: 2px solid #7dd3fc;
+            text-align: center;
+        }
+
+        .formula-title {
+            color: #0c4a6e;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .formula-content {
+            font-size: 24px;
+            color: #0369a1;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        .input-section {
+            background: #f8fafc;
+            padding: 30px;
+            border-radius: 18px;
+            margin-bottom: 30px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .input-title {
+            color: #1e293b;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .matrix-display {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .matrix-bracket {
+            font-size: 80px;
+            color: #1e3c72;
+            font-weight: 100;
+            line-height: 0.8;
+        }
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 90px);
+            grid-template-rows: repeat(2, 60px);
+            gap: 15px;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .input-box label {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            font-weight: 600;
+            color: #64748b;
+            background: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        input[type="number"] {
+            width: 90px;
+            height: 60px;
+            text-align: center;
+            font-size: 22px;
+            font-weight: 600;
+            border: 3px solid #cbd5e1;
+            border-radius: 12px;
+            transition: all 0.3s;
+            background: white;
+            color: #1e293b;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 4px rgba(42, 82, 152, 0.15);
+            transform: scale(1.05);
+        }
+
+        input[type="number"]:read-only {
+            background: #e2e8f0;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 18px;
+            font-size: 17px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.4);
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(30, 60, 114, 0.5);
+        }
+
+        .btn-calculate:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-reset {
+            background: white;
+            color: #64748b;
+            border: 3px solid #e2e8f0;
+        }
+
+        .btn-reset:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            padding: 35px;
+            border-radius: 18px;
+            color: white;
+            display: none;
+            box-shadow: 0 15px 40px rgba(30, 60, 114, 0.4);
+        }
+
+        .result-card.show {
+            display: block;
+            animation: slideUp 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-header {
+            text-align: center;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.9;
+        }
+
+        .result-value-box {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .result-label {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .result-number {
+            font-size: 48px;
+            font-weight: 800;
+            color: #1e3c72;
+            font-family: 'Courier New', monospace;
+        }
+
+        .result-status {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .status-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .status-text {
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        .info-note {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            color: #92400e;
+            font-size: 14px;
+            display: none;
+        }
+
+        .info-note.show {
+            display: block;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+            
+            .matrix-grid {
+                grid-template-columns: repeat(2, 80px);
+                grid-template-rows: repeat(2, 55px);
+            }
+            
+            input[type="number"] {
+                width: 80px;
+                height: 55px;
+                font-size: 20px;
+            }
+            
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📐 Kalkulator Determinan</h1>
+            <p>Matriks 2×2 dengan Formula Khusus</p>
+        </div>
+
+        <div class="formula-card">
+            <div class="formula-title">Formula Perhitungan</div>
+            <div class="formula-content">Det = B × A - 4 × A × C</div>
+        </div>
+
+        <div class="input-section">
+            <div class="input-title">Masukkan Nilai Matriks</div>
+            
+            <div class="matrix-display">
+                <span class="matrix-bracket">[</span>
+                <div class="matrix-grid">
+                    <div class="input-box">
+                        <label>B</label>
+                        <input type="number" id="b" placeholder="0" step="any">
+                    </div>
+                    <div class="input-box">
+                        <label>A</label>
+                        <input type="number" id="a" placeholder="0" step="any">
+                    </div>
+                    <div class="input-box">
+                        <label>Konstanta</label>
+                        <input type="number" value="4" readonly>
+                    </div>
+                    <div class="input-box">
+                        <label>C</label>
+                        <input type="number" id="c" placeholder="0" step="any">
+                    </div>
+                </div>
+                <span class="matrix-bracket">]</span>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn-calculate" onclick="hitungDeterminan()">
+                🧮 Hitung Determinan
+            </button>
+            <button class="btn-reset" onclick="resetForm()">
+                ↻ Reset
+            </button>
+        </div>
+
+        <div class="result-card" id="resultCard">
+            <div class="result-header">✨ Hasil Perhitungan</div>
+            
+            <div class="result-value-box">
+                <div class="result-label">Nilai Determinan</div>
+                <div class="result-number" id="resultNumber">0</div>
+            </div>
+
+            <div class="result-status">
+                <div class="status-icon" id="statusIcon">📍</div>
+                <div class="status-text" id="statusText">-</div>
+            </div>
+        </div>
+
+        <div class="info-note" id="infoNote">
+            <strong>💡 Catatan:</strong> Variabel yang harus diinput adalah <strong>A, B, dan C</strong>. Hasil perhitungan akan menentukan posisi titik terhadap kurva parabola.
+        </div>
+    </div>
+
+    <script>
+        // Tampilkan info note saat halaman dimuat
+        window.onload = function() {
+            document.getElementById('infoNote').classList.add('show');
+        };
+
+        function hitungDeterminan() {
+            // Mengambil nilai input
+            const B = parseFloat(document.getElementById('b').value);
+            const A = parseFloat(document.getElementById('a').value);
+            const C = parseFloat(document.getElementById('c').value);
+
+            // Validasi input
+            if (isNaN(B) || isNaN(A) || isNaN(C)) {
+                alert('⚠️ Mohon isi semua nilai A, B, dan C dengan angka yang valid!');
+                return;
+            }
+
+            // Menghitung determinan: B × A - 4 × A × C
+            const determinan = (B * A) - (4 * A * C);
+
+            // Menentukan posisi dan icon
+            let posisi = '';
+            let icon = '';
+            
+            if (determinan > 0) {
+                posisi = 'Determinan LEBIH DARI NOL\nTitik berada di ATAS garis kurva';
+                icon = '⬆️';
+            } else if (determinan === 0) {
+                posisi = 'Determinan SAMA DENGAN NOL\nTitik berada TEPAT di garis kurva';
+                icon = '🎯';
+            } else {
+                posisi = 'Determinan KURANG DARI NOL\nTitik berada di BAWAH garis kurva';
+                icon = '⬇️';
+            }
+
+            // Menampilkan hasil dengan animasi
+            document.getElementById('resultNumber').textContent = determinan.toFixed(4);
+            document.getElementById('statusIcon').textContent = icon;
+            document.getElementById('statusText').textContent = posisi;
+            document.getElementById('resultCard').classList.add('show');
+
+            // Smooth scroll ke hasil
+            document.getElementById('resultCard').scrollIntoView({ 
+                behavior: 'smooth', 
+                block: 'nearest' 
+            });
+        }
+
+        function resetForm() {
+            // Reset input fields
+            document.getElementById('b').value = '';
+            document.getElementById('a').value = '';
+            document.getElementById('c').value = '';
+            
+            // Hide result card
+            document.getElementById('resultCard').classList.remove('show');
+            
+            // Focus ke input pertama
+            document.getElementById('b').focus();
+        }
+
+        // Event listener untuk tombol Enter
+        document.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                hitungDeterminan();
+            }
+        });
+
+        // Auto-focus ke input pertama
+        document.getElementById('b').focus();
+    </script>
+</body>
+</html>
